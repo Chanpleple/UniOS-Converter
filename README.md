@@ -1,21 +1,30 @@
 # UniOS Converter
 
-UniOS Converter is a project to turn an existing Windows 11 installation into a leaner, customizable UniOS desktop while keeping Windows as the base for games and drivers.
+UniOS Converter adds a Linux-style toolchain and selectable cleanup and privacy options to Windows 11.
 
-## Run the audit
+## Windows setup
 
-Open Windows PowerShell 5.1 in the repository folder and run:
+Download the installer from a successful **Build UniOS Setup** run under **Actions**. Extract the artifact and open `UniOS-Setup.exe`. The installer is unsigned. Every system-change option starts unchecked. The setup installs its scripts under `%LOCALAPPDATA%\UniOS Converter`.
+
+## Audit and preview
+
+From the source or installed directory in Windows PowerShell 5.1:
 
 ```powershell
 .\Install-UniOS.ps1
+.\Convert-UniOS.ps1 -CleanTemp -RemoveExtras -Privacy -LinuxTools -Fastfetch
 ```
 
-The audit reports fixed-drive space, desktop apps with installer-reported sizes, packaged apps for the current user, and common startup entries. It runs without administrator access, makes no changes to Windows, and sends no data over the network. Some installers omit app sizes, and the startup list covers entries reported by Windows rather than every background service.
+Add `-Apply` to apply the selected actions. The audit keeps data local. `-Json` prints the full inventory and `-Top 25` expands the size-ranked summary.
 
-Use `-Top 25` to show more desktop apps with size estimates. Use `-Json` to print the full inventory. Keep any real audit output local unless you choose to share it.
+- **Temp cleanup** removes old files directly inside your user Temp folder. It skips subdirectories and links. Windows Storage settings cover other cleanup categories.
+- **Optional apps** removes a fixed list of current-user packages, including Clipchamp, News, Weather, Solitaire, Feedback Hub, and Maps, when installed. It leaves app data cleanup and machine-wide provisioning to Windows.
+- **Privacy** turns off the current user's advertising ID and tailored experiences. System diagnostic policies are managed separately.
+- **Linux tools** installs MSYS2 via WinGet. Open MSYS2 to use Bash and GNU tools, and use its `pacman` to add packages. Debian binaries and APT require the planned Linux compatibility runtime.
+- **Fastfetch** installs the Windows version via WinGet. Run `fastfetch --config .\unios-fastfetch.jsonc` in the installed directory to use the UniOS profile.
 
-## What's next
+## Build the installer
 
-- Preview selected cleanup actions before applying them.
-- Add UniOS desktop branding, a centered launcher, and the UniOS Fastfetch profile.
-- Build the Linux compatibility runtime and work toward real Debian APT support.
+From the repo root with NSIS installed, run `makensis Setup.nsi`.
+
+Windows remains the base for games, drivers, and system updates.

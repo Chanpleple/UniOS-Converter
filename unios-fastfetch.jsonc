@@ -1,0 +1,13 @@
+{
+  "logo": { "type": "none" },
+  "modules": [
+    { "type": "custom", "format": "UniOS" },
+    "os",
+    "kernel",
+    "cpu",
+    "gpu",
+    "memory",
+    "disk",
+    "terminal"
+  ]
+}
