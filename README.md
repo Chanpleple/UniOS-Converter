@@ -28,3 +28,19 @@ Add `-Apply` to apply the selected actions. The audit keeps data local. `-Json` 
 From the repo root with NSIS installed, run `makensis Setup.nsi`.
 
 Windows remains the base for games, drivers, and system updates.
+
+## Deep cleanup, malware scan, and terminal
+
+- **Deep cleanup** opens Windows Disk Cleanup for the system drive. Pick the categories in Windows before confirming deletion.
+- **Malware scan** opens a separate administrator PowerShell window. It attempts to update Microsoft Defender definitions and starts a full scan. Check Windows Security's Protection history for detections.
+- **UniOS Terminal** is a Start menu shortcut for a customized PowerShell session. It includes `unios-audit` and `unios-fetch` commands.
+
+Preview cleanup and scanning with `./Convert-UniOS.ps1 -DeepClean -VirusScan`. Add `-Apply` to open the tools.
+
+## Adding screenshots
+
+Upload example PNG or JPG files to `docs/screenshots/`. Use cropped screenshots with personal information removed. Reference the uploaded files in this README:
+
+```markdown
+![UniOS setup wizard](docs/screenshots/setup.png)
+```

@@ -18,6 +18,9 @@ Section "Install converter scripts" Base
     SetOutPath "$INSTDIR"
     File "Install-UniOS.ps1"
     File "Convert-UniOS.ps1"
+    File "Scan-UniOS.ps1"
+    File "UniOS-Terminal.ps1"
+    CreateShortCut "$SMPROGRAMS\UniOS Terminal.lnk" "$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" '-NoLogo -NoProfile -NoExit -File "$INSTDIR\UniOS-Terminal.ps1"' 
     File "unios-fastfetch.jsonc"
     File "README.md"
     StrCpy $Options ""
@@ -41,6 +44,14 @@ SectionEnd
 
 Section /o "Install Fastfetch" Fastfetch
     StrCpy $Options "$Options -Fastfetch"
+SectionEnd
+
+Section /o "Review deeper cleanup in Windows Disk Cleanup" DeepClean
+    StrCpy $Options "$Options -DeepClean"
+SectionEnd
+
+Section /o "Update Defender and start a full malware scan" VirusScan
+    StrCpy $Options "$Options -VirusScan"
 SectionEnd
 
 Section "-Apply selected options"

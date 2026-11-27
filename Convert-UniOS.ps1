@@ -2,6 +2,8 @@
 [CmdletBinding(SupportsShouldProcess, ConfirmImpact = 'Medium')]
 param(
     [switch]$CleanTemp,
+    [switch]$DeepClean,
+    [switch]$VirusScan,
     [switch]$RemoveExtras,
     [switch]$Privacy,
     [switch]$LinuxTools,
@@ -12,7 +14,7 @@ param(
 )
 
 if ($env:OS -ne 'Windows_NT') { throw 'This setup runs on Windows.' }
-if (-not ($CleanTemp -or $RemoveExtras -or $Privacy -or $LinuxTools -or $Fastfetch)) {
+if (-not ($CleanTemp -or $DeepClean -or $VirusScan -or $RemoveExtras -or $Privacy -or $LinuxTools -or $Fastfetch)) {
     Write-Host 'Select a setup action. Example: .\Convert-UniOS.ps1 -CleanTemp -Privacy'
     return
 }
@@ -114,6 +116,21 @@ foreach ($id in $packagesToInstall) {
             if ($LASTEXITCODE -ne 0) { throw "WinGet exited with code $LASTEXITCODE." }
         }
     } catch { $failures.Add("Install $id : $($_.Exception.Message)") }
+}
+
+if ($DeepClean -and (Test-SetupAction $env:SystemDrive 'Open Windows Disk Cleanup for category selection')) {
+    try {
+        Start-Process -FilePath (Join-Path $env:SystemRoot 'System32\cleanmgr.exe') -ArgumentList "/d $($env:SystemDrive.TrimEnd(':'))" -Verb RunAs -ErrorAction Stop
+    } catch { $failures.Add("Disk Cleanup: $($_.Exception.Message)") }
+}
+
+if ($VirusScan -and (Test-SetupAction 'Microsoft Defender' 'Update definitions and start a full scan')) {
+    try {
+        $scanScript = Join-Path $PSScriptRoot 'Scan-UniOS.ps1'
+        $scanArgs = '-NoProfile -NoExit -File "{0}"' -f $scanScript
+        Start-Process -FilePath (Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe') -ArgumentList $scanArgs -Verb RunAs -ErrorAction Stop
+        Write-Host 'The scan runs in a separate window. Check Windows Security for results.'
+    } catch { $failures.Add("Defender scan: $($_.Exception.Message)") }
 }
 
 if ($failures.Count) { throw ($failures -join [Environment]::NewLine) }
